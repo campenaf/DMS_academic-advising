@@ -1,0 +1,68 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adviser Dashboard · DMS</title>
+<style>
+:root{--green:#08783e;--text:#17312a;--muted:#66756f;--line:#dfe8e3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f6faf8;color:var(--text)}
+.top{background:#fff;border-bottom:1px solid var(--line)}.topin{max-width:1240px;margin:auto;padding:20px 22px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+small{color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{font-size:26px;margin:4px 0 0}
+.top a{color:var(--green);text-decoration:none;font-weight:700}.wrap{max-width:1240px;margin:auto;padding:24px 22px 50px}
+.flash{padding:12px 14px;border-radius:10px;margin-bottom:14px}.success{background:#e8f7ef;color:#155d39}.error{background:#fff0f0;color:#8a2424}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(16,59,42,.07)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:13px 12px;border-bottom:1px solid #edf2ef;text-align:left;vertical-align:top}
+th{background:#f0f7f3;color:#315448;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.badge{display:inline-block;padding:5px 8px;border-radius:99px;background:#eaf7f0;color:#12643d;font-weight:700;font-size:11px}
+a.btn,button{display:inline-block;border:0;border-radius:8px;padding:8px 10px;text-decoration:none;font-weight:700;font-size:12px;cursor:pointer}
+a.btn{background:#edf7f2;color:#08783e}button{background:#08783e;color:#fff}.email{background:#17312a}
+.file{max-width:190px}input[type=file]{width:220px;font-size:12px}.stack{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.empty{padding:30px;color:var(--muted);text-align:center}.muted{color:var(--muted);font-size:12px}
+@media(max-width:950px){.card{overflow:auto}table{min-width:1050px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin"><div><small>DMS · De La Salle University</small><h1>Academic Advising Dashboard</h1></div><a href="{{ url_for('adviser_logout') }}">Log out</a></div></div>
+<div class="wrap">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+{% endwith %}
+<div class="card">
+{% if submissions %}
+<table>
+<thead><tr>
+<th>Student</th><th>Program / Adviser</th><th>Submitted Slip</th><th>Status</th><th>Upload Signed Copy</th><th>Return to Student</th>
+</tr></thead>
+<tbody>
+{% for s in submissions %}
+<tr>
+<td><strong>{{ s.student_name }}</strong><br>{{ s.student_id }}<br><span class="muted">{{ s.student_email }}</span></td>
+<td>{{ s.program }}<br><span class="muted">Adviser: {{ s.adviser_name }}</span></td>
+<td class="file"><a class="btn" href="{{ url_for('download_original', submission_id=s.id) }}">Download Original</a><br><span class="muted">{{ s.submitted_at }}</span></td>
+<td><span class="badge">{{ s.status }}</span>{% if s.sent_at %}<br><span class="muted">Sent {{ s.sent_at }}</span>{% endif %}</td>
+<td>
+<form class="stack" action="{{ url_for('upload_signed', submission_id=s.id) }}" method="post" enctype="multipart/form-data">
+<input type="file" name="signed_slip" accept=".pdf,.doc,.docx" required>
+<button type="submit">Upload</button>
+</form>
+{% if s.signed_filename %}<div style="margin-top:8px"><a class="btn" href="{{ url_for('download_signed', submission_id=s.id) }}">View Signed</a></div>{% endif %}
+</td>
+<td>
+{% if s.signed_filename %}
+<form action="{{ url_for('email_signed', submission_id=s.id) }}" method="post">
+<button class="email" type="submit">Email Signed Form</button>
+</form>
+{% else %}<span class="muted">Upload signed copy first.</span>{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="empty">No student submissions yet.</div>
+{% endif %}
+</div>
+</div>
+</body>
+</html>

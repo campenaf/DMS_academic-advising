@@ -1,0 +1,112 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DMS Academic Advising Portal</title>
+  <style>
+    :root{
+      --green:#08783e; --green-dark:#045c2e; --mint:#eaf7f0;
+      --text:#17312a; --muted:#66756f; --line:#dfe8e3; --white:#fff;
+      --shadow:0 14px 40px rgba(16,59,42,.10);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f6faf8;color:var(--text)}
+    .topbar{height:10px;background:var(--green)}
+    .wrap{max-width:1040px;margin:0 auto;padding:34px 22px 50px}
+    header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}
+    .brand small{display:block;color:var(--green);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+    h1{font-size:34px;line-height:1.08;margin:0 0 10px}
+    .sub{color:var(--muted);max-width:700px;line-height:1.55}
+    .adviser-link{white-space:nowrap;text-decoration:none;color:var(--green);font-weight:700;border:1px solid #b9d8c7;padding:11px 14px;border-radius:10px;background:#fff}
+    .card{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px}
+    .card h2{margin:0 0 6px;font-size:22px}
+    .intro{margin:0 0 24px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+    input,select{width:100%;padding:12px 13px;border:1px solid #cbd9d2;border-radius:10px;background:#fff;font:inherit;color:var(--text)}
+    input:focus,select:focus{outline:3px solid rgba(8,120,62,.12);border-color:var(--green)}
+    .full{grid-column:1/-1}
+    .upload{border:1.5px dashed #8fc3a8;padding:18px;border-radius:12px;background:var(--mint)}
+    .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+    button{border:0;background:var(--green);color:#fff;padding:13px 20px;border-radius:10px;font-weight:700;cursor:pointer}
+    button:hover{background:var(--green-dark)}
+    .template{color:var(--green);font-weight:700;text-decoration:none}
+    .notice{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.5}
+    .flash{padding:12px 14px;border-radius:10px;margin-bottom:16px}
+    .success{background:#e8f7ef;color:#155d39}.error{background:#fff0f0;color:#8a2424}
+    footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
+    @media (max-width:720px){header{display:block}.adviser-link{display:inline-block;margin-top:16px}.grid{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:28px}}
+  </style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <small>De La Salle University</small>
+      <h1>DMS Academic Advising Portal</h1>
+      <div class="sub">Submit your completed Academic Advising Slip for review by your academic adviser. The signed copy will be returned to the email address you provide.</div>
+    </div>
+    <a class="adviser-link" href="{{ url_for('adviser_login') }}">Adviser Access</a>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <section class="card">
+    <h2>Student Submission</h2>
+    <p class="intro">Please use your official student information and DLSU email address.</p>
+    <form action="{{ url_for('submit_slip') }}" method="post" enctype="multipart/form-data">
+      <div class="grid">
+        <div>
+          <label>Student Name *</label>
+          <input name="student_name" required placeholder="Last Name, First Name">
+        </div>
+        <div>
+          <label>ID Number *</label>
+          <input name="student_id" required placeholder="e.g., 12345678">
+        </div>
+        <div>
+          <label>DLSU Email Address *</label>
+          <input type="email" name="student_email" required placeholder="name@dlsu.edu.ph">
+        </div>
+        <div>
+          <label>Degree Program *</label>
+          <select name="program" required>
+            <option value="">Select program</option>
+            <option>BS Mathematics</option>
+            <option>BS Mathematics with Specialization in Business Applications</option>
+            <option>BS Mathematics with Specialization in Computer Applications</option>
+            <option>BS Mathematics with Specialization in Data Science</option>
+            <option>BS Statistics</option>
+            <option>BS Statistics major in Actuarial Science</option>
+            <option>BS Statistics major in Data Science</option>
+            <option>Other DMS Program</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Academic Adviser *</label>
+          <input name="adviser_name" required placeholder="Name of academic adviser">
+        </div>
+        <div class="full upload">
+          <label>Academic Advising Slip *</label>
+          <input type="file" name="slip" accept=".pdf,.doc,.docx" required>
+          <div class="notice">Accepted formats: PDF, DOC, DOCX. Maximum file size: 10 MB.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="template" href="{{ url_for('static', filename='DMS_Academic_Advising_Slip_Revised.docx') }}">Download advising slip template</a>
+        <button type="submit">Submit Advising Slip</button>
+      </div>
+    </form>
+    <div class="notice">Privacy note: This prototype stores submitted files on the server where it is deployed. For production use, deploy only on an approved DLSU-managed environment and apply the University's data privacy, retention, access-control, and records-management requirements.</div>
+  </section>
+  <footer>Department of Mathematics and Statistics · De La Salle University</footer>
+</div>
+</body>
+</html>
